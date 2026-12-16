@@ -14,9 +14,9 @@ import json
 
 BANNER_URL = "https://media.discordapp.net/attachments/1580476092890882200/1582773460743229512/are-majh-nahi-banner-default-set-like-jevha-profil.webp?ex=6b23f827&is=6b22a6a7&hm=a909ab1d025b7b58b547395bc79fa84b6d6c7e283851c72429f776210a3f6909&format=webp&width=1104&height=621"
 
-【entity-TOKEN¦canonical_name=TOKEN】 = os.getenv("【entity-TOKEN¦canonical_name=TOKEN】")
+TOKEN = os.getenv("TOKEN")
 
-intents = 【entity-discord¦canonical_name=discord】.Intents.default()
+intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 intents.voice_states = True
@@ -25,7 +25,49 @@ bot = commands.Bot(command_prefix=(".", "!"), intents=intents)
 tree = bot.tree
 
 # =====================================================
-#  2. PROFILE SAVE
+#  2. VC LIST - SHORT NAME -> ID
+# =====================================================
+
+CHANNELS = {
+    "lounge1": 1577694526385029273,
+    "lounge2": 1577694608559706304,
+    "lounge3": 1577694977549533314,
+    "lounge4": 1577695121695318046,
+    "hangout": 1577750394942128211,
+    "melancholy": 1577970711241293925,
+    "artist": 1579434695630913576,
+    "stage": 1578291284332777634,
+    "【entity-roblox¦canonical_name=Roblox】": 1581051434529464360,
+    "amongus": 1581051519095013446,
+    "freefire": 1581051613731102720,
+    "【entity-minecraft¦canonical_name=Minecraft】": 1581051723814801590,
+    "【entity-valorant¦canonical_name=Valorant】": 1581051824570503329,
+    "gta": 1581236592620732456,
+    "【entity-codm¦canonical_name=CODM】": 1581236859433001030,
+    "【entity-fortnite¦canonical_name=Fortnite】": 1581237256683782155,
+}
+
+FANCY = {
+    "lounge1": "ʚ . lounge ¹ ᵛᶜ . 🛋",
+    "lounge2": "ʚ . lounge ² ᵛᶜ . 🛋",
+    "lounge3": "ʚ . lounge ³ ᵛᶜ . 🛋",
+    "lounge4": "ʚ . lounge ⁴ ᵛᶜ . 🛋",
+    "hangout": "ʚ . hangout ᵛᶜ . 🎧",
+    "melancholy": "ʚ . euphoria・melancholy ᵛᶜ . 🥀",
+    "artist": "ʚ . artist ᵛᶜ . 🎙",
+    "stage": "ʚ . the stage . 🔴",
+    "【entity-roblox¦canonical_name=Roblox】": "ʚ . 【entity-roblox¦canonical_name=Roblox】 ᵛᶜ . 🧱",
+    "amongus": "ʚ . among us ᵛᶜ . 👽",
+    "freefire": "ʚ . free fire ᵛᶜ . 🔥",
+    "minecraft": "ʚ . minecraft ᵛᶜ . ⛏",
+    "valorant": "ʚ . valorant ᵛᶜ . 🎯",
+    "gta": "ʚ . gta v ᵛᶜ . 🚙",
+    "codm": "ʚ . codm ᵛᶜ . 💥",
+    "fortnite": "ʚ . fortnite ᵛᶜ . 🌀",
+}
+
+# =====================================================
+#  3. PROFILE SAVE
 # =====================================================
 
 FILE = "profiles.json"
@@ -43,7 +85,7 @@ def save(data):
 profiles = load()
 
 # =====================================================
-#  3. XP BAR
+#  4. XP BAR
 # =====================================================
 
 def xp_bar(xp):
@@ -51,7 +93,7 @@ def xp_bar(xp):
     return "▬" * filled + "▭" * (10 - filled)
 
 # =====================================================
-#  4. PROFILE EMBED
+#  5. PROFILE EMBED
 # =====================================================
 
 def make_embed(user, data):
@@ -77,7 +119,7 @@ def make_embed(user, data):
     return e
 
 # =====================================================
-#  5. BOT READY
+#  6. BOT READY
 # =====================================================
 
 @bot.event
@@ -92,12 +134,12 @@ async def on_ready():
     )
 
 # =====================================================
-#  6. SLASH COMMANDS - PROFILE
+#  7. SLASH - PROFILE ONLY
 # =====================================================
 
 @tree.command(name="start", description="Create your VELORA profile")
 @app_commands.describe(name="Your name", vibe="Your vibe", color="Your fav color")
-async def start(interaction: 【entity-discord¦canonical_name=discord】.Interaction, name: str, vibe: str, color: str):
+async def start(interaction: discord.Interaction, name: str, vibe: str, color: str):
     uid = str(interaction.user.id)
     profiles[uid] = {"name": name, "vibe": vibe, "color": color, "level": 1, "xp": 320}
     save(profiles)
@@ -125,73 +167,17 @@ async def help_cmd(interaction: discord.Interaction):
         "`/start` - Create profile\n"
         "`/profile` - See your profile\n"
         "`/ping` - Check bot\n"
-        "`/moveall` - Move all from your VC to selected VC\n"
-        "`.m @user` - Move one user to your VC"
+        "`.m @user` - Move one user to your VC\n"
+        "`.moveall lounge1` - Move all from your VC to that VC"
     )
 
 # =====================================================
-#  7. /moveall + CHANNEL DROPDOWN
-#  1st: /moveall
-#  2nd: channel dropdown with fancy font
-# =====================================================
-
-@tree.command(name="moveall", description="Move all members from your VC to selected VC")
-@app_commands.describe(channel="Select where to move")
-@app_commands.choices(channel=[
-    app_commands.Choice(name="ʚ . lounge ¹ ᵛᶜ . 🛋", value="1577694526385029273"),
-    app_commands.Choice(name="ʚ . lounge ² ᵛᶜ . 🛋", value="1577694608559706304"),
-    app_commands.Choice(name="ʚ . lounge ³ ᵛᶜ . 🛋", value="1577694977549533314"),
-    app_commands.Choice(name="ʚ . lounge ⁴ ᵛᶜ . 🛋", value="1577695121695318046"),
-    app_commands.Choice(name="ʚ . hangout ᵛᶜ . 🎧", value="1577750394942128211"),
-    app_commands.Choice(name="ʚ . euphoria・melancholy ᵛᶜ . 🥀", value="1577970711241293925"),
-    app_commands.Choice(name="ʚ . artist ᵛᶜ . 🎙", value="1579434695630913576"),
-    app_commands.Choice(name="ʚ . the stage . 🔴", value="1578291284332777634"),
-    app_commands.Choice(name="ʚ . roblox ᵛᶜ . 🧱", value="1581051434529464360"),
-    app_commands.Choice(name="ʚ . among us ᵛᶜ . 👽", value="1581051519095013446"),
-    app_commands.Choice(name="ʚ . 【entity-free fire¦canonical_name=Free Fire】 ᵛᶜ . 🔥", value="1581051613731102720"),
-    app_commands.Choice(name="ʚ . 【entity-minecraft¦canonical_name=Minecraft】 ᵛᶜ . ⛏", value="1581051723814801590"),
-    app_commands.Choice(name="ʚ . 【entity-valorant¦canonical_name=Valorant】 ᵛᶜ . 🎯", value="1581051824570503329"),
-    app_commands.Choice(name="ʚ . gta v ᵛᶜ . 🚙", value="1581236592620732456"),
-    app_commands.Choice(name="ʚ . 【entity-codm¦canonical_name=CODM】 ᵛᶜ . 💥", value="1581236859433001030"),
-    app_commands.Choice(name="ʚ . 【entity-fortnite¦canonical_name=Fortnite】 ᵛᶜ . 🌀", value="1581237256683782155"),
-])
-async def moveall(interaction: 【entity-discord¦canonical_name=discord】.Interaction, channel: str):
-    if not interaction.user.voice or not interaction.user.voice.channel:
-        await interaction.response.send_message("Join a VC first, then use `/moveall`!", ephemeral=True)
-        return
-
-    target = interaction.guild.get_channel(int(channel))
-    if target is None:
-        await interaction.response.send_message("Channel not found!", ephemeral=True)
-        return
-
-    my_channel = interaction.user.voice.channel
-
-    if my_channel.id == target.id:
-        await interaction.response.send_message("You are already in this VC!", ephemeral=True)
-        return
-
-    if len(my_channel.members) == 0:
-        await interaction.response.send_message(f"No one is in **{my_channel.name}**!", ephemeral=True)
-        return
-
-    count = 0
-    for member in list(my_channel.members):
-        try:
-            await member.move_to(target)
-            count += 1
-        except:
-            pass
-
-    await interaction.response.send_message(f"✦ Moved {count} members from **{my_channel.name}** to **{target.name}**!")
-
-# =====================================================
-#  8. .m @user
+#  8. DOT - .m @user
 # =====================================================
 
 @bot.command(name="m")
 @commands.has_permissions(move_members=True)
-async def move_user(ctx, member: 【entity-discord¦canonical_name=discord】.Member):
+async def move_user(ctx, member: discord.Member):
     if not ctx.author.voice or not ctx.author.voice.channel:
         await ctx.send("Join a VC first, then use `.m`!")
         return
@@ -206,8 +192,70 @@ async def move_user(ctx, member: 【entity-discord¦canonical_name=discord】.Me
     except Exception as e:
         await ctx.send(f"Could not move: {e}")
 
+@move_user.error
+async def move_error(ctx, error):
+    if isinstance(error, commands.MissingPermissions):
+        await ctx.send("You do not have Move Members permission!")
+    elif isinstance(error, commands.MemberNotFound):
+        await ctx.send("User not found! Use like this: `.m @user`")
+    elif isinstance(error, commands.MissingRequiredArgument):
+        await ctx.send("Use like this: `.m @user`")
+
 # =====================================================
-#  9. RUN
+#  9. DOT - .moveall <short name>
+#  YOUR VC -> TARGET VC
+# =====================================================
+
+@bot.command(name="moveall")
+@commands.has_permissions(move_members=True)
+async def moveall(ctx, *, name: str = None):
+    if not ctx.author.voice or not ctx.author.voice.channel:
+        await ctx.send("Join a VC first, then use `.moveall`!")
+        return
+    if name is None:
+        await ctx.send("Use like this: `.moveall lounge1`")
+        return
+
+    key = name.lower().replace(" ", "")
+    target_id = CHANNELS.get(key)
+
+    if target_id is None:
+        await ctx.send(f"Channel not found: **{name}**! Try: `.moveall lounge1`")
+        return
+
+    target = ctx.guild.get_channel(target_id)
+    if target is None:
+        await ctx.send("Channel not found!")
+        return
+
+    my_channel = ctx.author.voice.channel
+
+    if my_channel.id == target.id:
+        await ctx.send("You are already in this VC!")
+        return
+
+    if len(my_channel.members) == 0:
+        await ctx.send(f"No one is in **{my_channel.name}**!")
+        return
+
+    count = 0
+    for member in list(my_channel.members):
+        try:
+            await member.move_to(target)
+            count += 1
+        except:
+            pass
+
+    fancy = FANCY.get(key, target.name)
+    await ctx.send(f"✦ Moved {count} members from **{my_channel.name}** to **{fancy}**!")
+
+@moveall.error
+async def moveall_error(ctx, error):
+    if isinstance(error, commands.MissingPermissions):
+        await ctx.send("You do not have Move Members permission!")
+
+# =====================================================
+#  10. RUN
 # =====================================================
 
 bot.run(TOKEN)
