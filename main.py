@@ -1,6 +1,5 @@
 # =====================================================
 #  VELORA - EUPHORIA SOCIETY
-#  A little universe, entirely yours.
 # =====================================================
 
 import 【entity-discord¦canonical_name=discord】
@@ -15,9 +14,9 @@ import json
 
 BANNER_URL = "https://media.discordapp.net/attachments/1580476092890882200/1582773460743229512/are-majh-nahi-banner-default-set-like-jevha-profil.webp?ex=6b23f827&is=6b22a6a7&hm=a909ab1d025b7b58b547395bc79fa84b6d6c7e283851c72429f776210a3f6909&format=webp&width=1104&height=621"
 
-TOKEN = os.getenv(" TOKEN")
+【entity-TOKEN¦canonical_name=TOKEN】 = os.getenv("【entity-TOKEN¦canonical_name=TOKEN】")
 
-intents = discord.Intents.default()
+intents = 【entity-discord¦canonical_name=discord】.Intents.default()
 intents.message_content = True
 intents.members = True
 intents.voice_states = True
@@ -93,12 +92,12 @@ async def on_ready():
     )
 
 # =====================================================
-#  6. SLASH COMMANDS
+#  6. SLASH COMMANDS - PROFILE
 # =====================================================
 
 @tree.command(name="start", description="Create your VELORA profile")
 @app_commands.describe(name="Your name", vibe="Your vibe", color="Your fav color")
-async def start(interaction: discord.Interaction, name: str, vibe: str, color: str):
+async def start(interaction: 【entity-discord¦canonical_name=discord】.Interaction, name: str, vibe: str, color: str):
     uid = str(interaction.user.id)
     profiles[uid] = {"name": name, "vibe": vibe, "color": color, "level": 1, "xp": 320}
     save(profiles)
@@ -126,16 +125,70 @@ async def help_cmd(interaction: discord.Interaction):
         "`/start` - Create profile\n"
         "`/profile` - See your profile\n"
         "`/ping` - Check bot\n"
-        "`.m @user` - Move one user to your VC\n"
-        "`.mall #channel` - Move all members from that VC to your VC\n"
-        "`.mallall` - Move all members from all VCs to your VC"
+        "`/moveall` - Move all from your VC to selected VC\n"
+        "`.m @user` - Move one user to your VC"
     )
 
 # =====================================================
-#  7. MODERATION - MOVE COMMANDS
+#  7. /moveall + CHANNEL DROPDOWN
+#  1st: /moveall
+#  2nd: channel dropdown with fancy font
 # =====================================================
 
-# .m @user
+@tree.command(name="moveall", description="Move all members from your VC to selected VC")
+@app_commands.describe(channel="Select where to move")
+@app_commands.choices(channel=[
+    app_commands.Choice(name="ʚ . lounge ¹ ᵛᶜ . 🛋", value="1577694526385029273"),
+    app_commands.Choice(name="ʚ . lounge ² ᵛᶜ . 🛋", value="1577694608559706304"),
+    app_commands.Choice(name="ʚ . lounge ³ ᵛᶜ . 🛋", value="1577694977549533314"),
+    app_commands.Choice(name="ʚ . lounge ⁴ ᵛᶜ . 🛋", value="1577695121695318046"),
+    app_commands.Choice(name="ʚ . hangout ᵛᶜ . 🎧", value="1577750394942128211"),
+    app_commands.Choice(name="ʚ . euphoria・melancholy ᵛᶜ . 🥀", value="1577970711241293925"),
+    app_commands.Choice(name="ʚ . artist ᵛᶜ . 🎙", value="1579434695630913576"),
+    app_commands.Choice(name="ʚ . the stage . 🔴", value="1578291284332777634"),
+    app_commands.Choice(name="ʚ . roblox ᵛᶜ . 🧱", value="1581051434529464360"),
+    app_commands.Choice(name="ʚ . among us ᵛᶜ . 👽", value="1581051519095013446"),
+    app_commands.Choice(name="ʚ . 【entity-free fire¦canonical_name=Free Fire】 ᵛᶜ . 🔥", value="1581051613731102720"),
+    app_commands.Choice(name="ʚ . 【entity-minecraft¦canonical_name=Minecraft】 ᵛᶜ . ⛏", value="1581051723814801590"),
+    app_commands.Choice(name="ʚ . 【entity-valorant¦canonical_name=Valorant】 ᵛᶜ . 🎯", value="1581051824570503329"),
+    app_commands.Choice(name="ʚ . gta v ᵛᶜ . 🚙", value="1581236592620732456"),
+    app_commands.Choice(name="ʚ . 【entity-codm¦canonical_name=CODM】 ᵛᶜ . 💥", value="1581236859433001030"),
+    app_commands.Choice(name="ʚ . 【entity-fortnite¦canonical_name=Fortnite】 ᵛᶜ . 🌀", value="1581237256683782155"),
+])
+async def moveall(interaction: 【entity-discord¦canonical_name=discord】.Interaction, channel: str):
+    if not interaction.user.voice or not interaction.user.voice.channel:
+        await interaction.response.send_message("Join a VC first, then use `/moveall`!", ephemeral=True)
+        return
+
+    target = interaction.guild.get_channel(int(channel))
+    if target is None:
+        await interaction.response.send_message("Channel not found!", ephemeral=True)
+        return
+
+    my_channel = interaction.user.voice.channel
+
+    if my_channel.id == target.id:
+        await interaction.response.send_message("You are already in this VC!", ephemeral=True)
+        return
+
+    if len(my_channel.members) == 0:
+        await interaction.response.send_message(f"No one is in **{my_channel.name}**!", ephemeral=True)
+        return
+
+    count = 0
+    for member in list(my_channel.members):
+        try:
+            await member.move_to(target)
+            count += 1
+        except:
+            pass
+
+    await interaction.response.send_message(f"✦ Moved {count} members from **{my_channel.name}** to **{target.name}**!")
+
+# =====================================================
+#  8. .m @user
+# =====================================================
+
 @bot.command(name="m")
 @commands.has_permissions(move_members=True)
 async def move_user(ctx, member: 【entity-discord¦canonical_name=discord】.Member):
@@ -153,72 +206,8 @@ async def move_user(ctx, member: 【entity-discord¦canonical_name=discord】.Me
     except Exception as e:
         await ctx.send(f"Could not move: {e}")
 
-@move_user.error
-async def move_error(ctx, error):
-    if isinstance(error, commands.MissingPermissions):
-        await ctx.send("You do not have Move Members permission!")
-    elif isinstance(error, commands.MemberNotFound):
-        await ctx.send("User not found! Use like this: `.m @user`")
-    elif isinstance(error, commands.MissingRequiredArgument):
-        await ctx.send("Use like this: `.m @user`")
-
-# .mall #channel
-@bot.command(name="mall")
-@commands.has_permissions(move_members=True)
-async def move_all(ctx, channel: discord.VoiceChannel = None):
-    if not ctx.author.voice or not ctx.author.voice.channel:
-        await ctx.send("Join a VC first, then use `.mall`!")
-        return
-    if channel is None:
-        await ctx.send("Use like this: `.mall #channel-name`")
-        return
-    if len(channel.members) == 0:
-        await ctx.send(f"No one is in **{channel.name}**!")
-        return
-    my_channel = ctx.author.voice.channel
-    count = 0
-    for member in list(channel.members):
-        try:
-            await member.move_to(my_channel)
-            count += 1
-        except:
-            pass
-    await ctx.send(f"✦ Moved {count} members from **{channel.name}** to **{my_channel.name}**!")
-
-@move_all.error
-async def move_all_error(ctx, error):
-    if isinstance(error, commands.MissingPermissions):
-        await ctx.send("You do not have Move Members permission!")
-    elif isinstance(error, commands.ChannelNotFound):
-        await ctx.send("Channel not found! Use like this: `.mall #channel-name`")
-
-# .mallall
-@bot.command(name="mallall")
-@commands.has_permissions(move_members=True)
-async def move_all_all(ctx):
-    if not ctx.author.voice or not ctx.author.voice.channel:
-        await ctx.send("Join a VC first, then use `.mallall`!")
-        return
-    my_channel = ctx.author.voice.channel
-    count = 0
-    for channel in ctx.guild.voice_channels:
-        if channel.id == my_channel.id:
-            continue
-        for member in list(channel.members):
-            try:
-                await member.move_to(my_channel)
-                count += 1
-            except:
-                pass
-    await ctx.send(f"✦ Moved {count} members to **{my_channel.name}**!")
-
-@move_all_all.error
-async def move_all_all_error(ctx, error):
-    if isinstance(error, commands.MissingPermissions):
-        await ctx.send("You do not have Move Members permission!")
-
 # =====================================================
-#  8. RUN
+#  9. RUN
 # =====================================================
 
 bot.run(TOKEN)
