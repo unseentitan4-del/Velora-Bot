@@ -15,9 +15,9 @@ import json
 
 BANNER_URL = "https://media.discordapp.net/attachments/1580476092890882200/1582773460743229512/are-majh-nahi-banner-default-set-like-jevha-profil.webp?ex=6b23f827&is=6b22a6a7&hm=a909ab1d025b7b58b547395bc79fa84b6d6c7e283851c72429f776210a3f6909&format=webp&width=1104&height=621"
 
-【entity-TOKEN¦canonical_name=TOKEN】 = os.getenv("【entity-TOKEN¦canonical_name=TOKEN】")
+TOKEN = os.getenv(" TOKEN")
 
-intents = 【entity-discord¦canonical_name=discord】.Intents.default()
+intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 intents.voice_states = True
@@ -126,24 +126,25 @@ async def help_cmd(interaction: discord.Interaction):
         "`/start` - Create profile\n"
         "`/profile` - See your profile\n"
         "`/ping` - Check bot\n"
-        "`.m @user` - Move user to your VC"
+        "`.m @user` - Move one user to your VC\n"
+        "`.mall #channel` - Move all members from that VC to your VC\n"
+        "`.mallall` - Move all members from all VCs to your VC"
     )
 
 # =====================================================
-#  7. MODERATION - .m @user
+#  7. MODERATION - MOVE COMMANDS
 # =====================================================
 
+# .m @user
 @bot.command(name="m")
 @commands.has_permissions(move_members=True)
-async def move_user(ctx, member: discord.Member):
+async def move_user(ctx, member: 【entity-discord¦canonical_name=discord】.Member):
     if not ctx.author.voice or not ctx.author.voice.channel:
         await ctx.send("Join a VC first, then use `.m`!")
         return
-
     if not member.voice or not member.voice.channel:
         await ctx.send(f"{member.mention} is not in any VC!")
         return
-
     try:
         await member.move_to(ctx.author.voice.channel)
         await ctx.send(f"✦ Moved {member.mention} to **{ctx.author.voice.channel.name}**!")
@@ -160,6 +161,61 @@ async def move_error(ctx, error):
         await ctx.send("User not found! Use like this: `.m @user`")
     elif isinstance(error, commands.MissingRequiredArgument):
         await ctx.send("Use like this: `.m @user`")
+
+# .mall #channel
+@bot.command(name="mall")
+@commands.has_permissions(move_members=True)
+async def move_all(ctx, channel: discord.VoiceChannel = None):
+    if not ctx.author.voice or not ctx.author.voice.channel:
+        await ctx.send("Join a VC first, then use `.mall`!")
+        return
+    if channel is None:
+        await ctx.send("Use like this: `.mall #channel-name`")
+        return
+    if len(channel.members) == 0:
+        await ctx.send(f"No one is in **{channel.name}**!")
+        return
+    my_channel = ctx.author.voice.channel
+    count = 0
+    for member in list(channel.members):
+        try:
+            await member.move_to(my_channel)
+            count += 1
+        except:
+            pass
+    await ctx.send(f"✦ Moved {count} members from **{channel.name}** to **{my_channel.name}**!")
+
+@move_all.error
+async def move_all_error(ctx, error):
+    if isinstance(error, commands.MissingPermissions):
+        await ctx.send("You do not have Move Members permission!")
+    elif isinstance(error, commands.ChannelNotFound):
+        await ctx.send("Channel not found! Use like this: `.mall #channel-name`")
+
+# .mallall
+@bot.command(name="mallall")
+@commands.has_permissions(move_members=True)
+async def move_all_all(ctx):
+    if not ctx.author.voice or not ctx.author.voice.channel:
+        await ctx.send("Join a VC first, then use `.mallall`!")
+        return
+    my_channel = ctx.author.voice.channel
+    count = 0
+    for channel in ctx.guild.voice_channels:
+        if channel.id == my_channel.id:
+            continue
+        for member in list(channel.members):
+            try:
+                await member.move_to(my_channel)
+                count += 1
+            except:
+                pass
+    await ctx.send(f"✦ Moved {count} members to **{my_channel.name}**!")
+
+@move_all_all.error
+async def move_all_all_error(ctx, error):
+    if isinstance(error, commands.MissingPermissions):
+        await ctx.send("You do not have Move Members permission!")
 
 # =====================================================
 #  8. RUN
