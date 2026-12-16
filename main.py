@@ -1,11 +1,21 @@
 import os
-import discord
-from discord.ext import commands
-from discord import app_commands
+import threading
+import random
+import 【entity-discord¦canonical_name=discord】
+from 【entity-discord¦canonical_name=discord】.ext import commands
+from flask import Flask
 
 TOKEN = os.getenv("TOKEN")
 
-intents = discord.Intents.default()
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "VELORA is Online"
+
+threading.Thread(target=lambda: app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))).start()
+
+intents = 【entity-discord¦canonical_name=discord】.Intents.default()
 intents.members = True
 intents.message_content = True
 
@@ -19,7 +29,7 @@ async def on_ready():
         print(f"Synced {len(synced)} commands")
     except Exception as e:
         print(e)
-    await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.watching, name="【entity-EUPHORIA¦canonical_name=EUPHORIA】 SOCIETY"))
+    await bot.change_presence(activity=【entity-discord¦canonical_name=discord】.Activity(type=【entity-discord¦canonical_name=discord】.ActivityType.watching, name=" 【entity-EUPHORIA¦canonical_name=EUPHORIA】 SOCIETY"))
 
 @bot.tree.command(name="start", description="Start your VELORA journey")
 async def start(interaction: discord.Interaction):
@@ -51,8 +61,7 @@ async def ping(interaction: discord.Interaction):
     await interaction.response.send_message(embed=embed)
 
 @bot.tree.command(name="vibe", description="Get a random VELORA vibe")
-async def vibe(interaction: discord.Interaction):
-    import random
+async def vibe(interaction: 【entity-discord¦canonical_name=discord】.Interaction):
     vibes = [
         "slow morning, soft music, no rush",
         "late night talks, candle light, calm mind",
