@@ -15,14 +15,13 @@ import json
 
 BANNER_URL = "https://media.discordapp.net/attachments/1580476092890882200/1582773460743229512/are-majh-nahi-banner-default-set-like-jevha-profil.webp?ex=6b23f827&is=6b22a6a7&hm=a909ab1d025b7b58b547395bc79fa84b6d6c7e283851c72429f776210a3f6909&format=webp&width=1104&height=621"
 
-【entity-TOKEN¦canonical_name=TOKEN】 = os.getenv("【entity-TOKEN¦canonical_name=TOKEN】")
+TOKEN = os.getenv("TOKEN")
 
-intents = 【entity-discord¦canonical_name=discord】.Intents.default()
+intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 intents.voice_states = True
 
-# Prefix . pan chalen, ! pan chalen
 bot = commands.Bot(command_prefix=(".", "!"), intents=intents)
 tree = bot.tree
 
@@ -94,11 +93,11 @@ async def on_ready():
     )
 
 # =====================================================
-#  6. SLASH COMMANDS - PROFILE
+#  6. SLASH COMMANDS
 # =====================================================
 
 @tree.command(name="start", description="Create your VELORA profile")
-@app_commands.describe(name="Tujh nav", vibe="Tuji vibe", color="Tujha fav color")
+@app_commands.describe(name="Your name", vibe="Your vibe", color="Your fav color")
 async def start(interaction: discord.Interaction, name: str, vibe: str, color: str):
     uid = str(interaction.user.id)
     profiles[uid] = {"name": name, "vibe": vibe, "color": color, "level": 1, "xp": 320}
@@ -112,7 +111,7 @@ async def start(interaction: discord.Interaction, name: str, vibe: str, color: s
 async def profile(interaction: discord.Interaction):
     uid = str(interaction.user.id)
     if uid not in profiles:
-        await interaction.response.send_message("Pehle `/start` ne profile banav!", ephemeral=True)
+        await interaction.response.send_message("Create your profile first with `/start`!", ephemeral=True)
         return
     await interaction.response.send_message(embed=make_embed(interaction.user, profiles[uid]))
 
@@ -121,50 +120,46 @@ async def ping(interaction: discord.Interaction):
     await interaction.response.send_message(f"✦ VELORA is here • {round(bot.latency * 1000)}ms")
 
 @tree.command(name="help", description="VELORA commands")
-async def help_cmd(interaction: 【entity-discord¦canonical_name=discord】.Interaction):
+async def help_cmd(interaction: discord.Interaction):
     await interaction.response.send_message(
         "✦ **VELORA** ✦\n"
-        "`/start` - profile banav\n"
-        "`/profile` - tuji profile bagh\n"
-        "`/ping` - bot check\n"
-        "`.m @user` - user la tujhya VC madhe move kar"
+        "`/start` - Create profile\n"
+        "`/profile` - See your profile\n"
+        "`/ping` - Check bot\n"
+        "`.m @user` - Move user to your VC"
     )
 
 # =====================================================
 #  7. MODERATION - .m @user
-#  Tu jya VC madhe ahes, tithe user la move karen
 # =====================================================
 
 @bot.command(name="m")
 @commands.has_permissions(move_members=True)
 async def move_user(ctx, member: discord.Member):
-    # Tu VC madhe ahes ka?
     if not ctx.author.voice or not ctx.author.voice.channel:
-        await ctx.send("Tu pehle kutlya tari VC madhe ja, mag `.m` kar!")
+        await ctx.send("Join a VC first, then use `.m`!")
         return
 
-    # To user VC madhe ahe ka?
     if not member.voice or not member.voice.channel:
-        await ctx.send(f"{member.mention} kutlyach VC madhe nahi ahe!")
+        await ctx.send(f"{member.mention} is not in any VC!")
         return
 
-    # Move - tujhya channel madhe
     try:
         await member.move_to(ctx.author.voice.channel)
-        await ctx.send(f"✦ {member.mention} la **{ctx.author.voice.channel.name}** madhe move kela!")
+        await ctx.send(f"✦ Moved {member.mention} to **{ctx.author.voice.channel.name}**!")
     except discord.Forbidden:
-        await ctx.send("Bot la Move Members permission nahi ahe!")
+        await ctx.send("Bot does not have Move Members permission!")
     except Exception as e:
-        await ctx.send(f"Move nahi zala: {e}")
+        await ctx.send(f"Could not move: {e}")
 
 @move_user.error
 async def move_error(ctx, error):
     if isinstance(error, commands.MissingPermissions):
-        await ctx.send("Tula Move Members permission nahi ahe!")
+        await ctx.send("You do not have Move Members permission!")
     elif isinstance(error, commands.MemberNotFound):
-        await ctx.send("User sapadla nahi! Asa tak: `.m @user`")
+        await ctx.send("User not found! Use like this: `.m @user`")
     elif isinstance(error, commands.MissingRequiredArgument):
-        await ctx.send("Asa tak: `.m @user`")
+        await ctx.send("Use like this: `.m @user`")
 
 # =====================================================
 #  8. RUN
