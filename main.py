@@ -15,9 +15,9 @@ import json
 
 BANNER_URL = "https://media.discordapp.net/attachments/1580476092890882200/1582773460743229512/are-majh-nahi-banner-default-set-like-jevha-profil.webp?ex=6b23f827&is=6b22a6a7&hm=a909ab1d025b7b58b547395bc79fa84b6d6c7e283851c72429f776210a3f6909&format=webp&width=1104&height=621"
 
-TOKEN = os.getenv("TOKEN")
+【entity-TOKEN¦canonical_name=TOKEN】 = os.getenv("【entity-TOKEN¦canonical_name=TOKEN】")
 
-intents = discord.Intents.default()
+intents = 【entity-discord¦canonical_name=discord】.Intents.default()
 intents.message_content = True
 intents.members = True
 intents.voice_states = True
